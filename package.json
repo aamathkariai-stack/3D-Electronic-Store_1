@@ -1,0 +1,10 @@
+{
+  "name": "nexus-3d-electronics-pune-demo",
+  "version": "1.0.0",
+  "description": "Self-contained Vercel-ready 3D Electronics Showroom, E-Commerce, Retail POS & ERP Demo Portal (Pune)",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static build ready - no compilation required'"
+  }
+}

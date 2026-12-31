@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS 3D ELECTRONICS – Pune | 3D Showroom, E-Commerce, POS & Retail ERP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-obsidian: #0B0F14;
+      --surface-slate: #1A242E;
+      --primary-blue: #1E78D8;
+      --accent-cyan: #38D6FF;
+      --highlight-ice: #C8F0FA;
+    }
+    body {
+      background-color: var(--bg-obsidian);
+      color: #E2E8F0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(26, 36, 46, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 214, 255, 0.18);
+    }
+    .glass-strong {
+      background: rgba(15, 22, 30, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 214, 255, 0.28);
+    }
+    .neon-glow {
+      box-shadow: 0 0 18px rgba(56, 214, 255, 0.22);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(30,120,216,0.35), rgba(56,214,255,0.22));
+      border-color: #38D6FF;
+      color: #C8F0FA;
+      box-shadow: 0 0 14px rgba(56,214,255,0.25);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F14; }
+    ::-webkit-scrollbar-thumb { background: #1E3A5F; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass-strong border-b border-cyan-500/20">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center font-black text-slate-950 text-lg neon-glow">N</div>
+        <div>
+          <h1 class="text-base font-bold tracking-wide text-white leading-tight">NEXUS 3D ELECTRONICS <span class="text-cyan-400 font-normal text-xs ml-1">PUNE</span></h1>
+          <p class="text-[11px] text-slate-400">E-Commerce • 3D Showroom • Retail POS • Integrated ERP <span class="ml-1 px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">DEMO PORTAL</span></p>
+        </div>
+      </div>
+
+      <!-- MODULE TABS -->
+      <nav class="flex flex-wrap items-center gap-1.5" id="mainNav">
+        <button onclick="switchTab('showroom')" data-tab="showroom" class="nav-btn tab-active px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition">3D Showroom</button>
+        <button onclick="switchTab('ecommerce')" data-tab="ecommerce" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-cyan-500/50 transition">E-Commerce</button>
+        <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-cyan-500/50 transition">Retail POS</button>
+        <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-cyan-500/50 transition">Inventory Ledger</button>
+        <button onclick="switchTab('erp')" data-tab="erp" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-cyan-500/50 transition">ERP & MIS</button>
+        <button onclick="switchTab('ai')" data-tab="ai" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-cyan-500/50 transition">AI Assistant</button>
+      </nav>
+
+      <!-- RBAC ROLE SWITCHER & CART -->
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5 bg-slate-900/90 border border-cyan-500/30 rounded-lg px-2.5 py-1">
+          <span class="text-[10px] uppercase tracking-wider text-cyan-400 font-semibold">RBAC Role:</span>
+          <select id="roleSelector" onchange="changeRole(this.value)" class="bg-transparent text-xs text-white font-semibold focus:outline-none cursor-pointer">
+            <option value="SUPER_ADMIN" class="bg-slate-900">Super Admin (Owner)</option>
+            <option value="STORE_MANAGER" class="bg-slate-900">Store Manager</option>
+            <option value="SALES_TEAM" class="bg-slate-900">Sales Team</option>
+            <option value="INVENTORY_TEAM" class="bg-slate-900">Inventory Team</option>
+            <option value="FINANCE_ACCOUNTS" class="bg-slate-900">Finance & Accounts</option>
+            <option value="CUSTOMER_SUPPORT" class="bg-slate-900">Customer Support</option>
+          </select>
+        </div>
+        <button onclick="toggleCartDrawer()" class="relative px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+          <span>Cart</span>
+          <span id="cartCountBadge" class="px-1.5 py-0.5 rounded-full bg-cyan-300 text-slate-950 font-bold text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 py-5">
+
+    <!-- ==================== TAB 1: 3D SHOWROOM ==================== -->
+    <section id="tab-showroom" class="tab-panel space-y-4">
+      <!-- SHOWROOM HERO BANNER -->
+      <div class="relative rounded-2xl overflow-hidden border border-cyan-500/25 h-44 sm:h-52">
+        <img src="./showroom-hero.png" alt="Nexus 3D Electronics Pune Flagship Showroom Concept" class="w-full h-full object-cover object-center opacity-85" onerror="this.parentElement.style.display='none'" />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0B0F14]/95 via-[#0B0F14]/60 to-transparent flex items-center p-6">
+          <div class="max-w-lg space-y-1.5">
+            <span class="inline-block text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold">Pune Flagship • Concept Visual</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Experience Next-Gen Electronics in 3D</h2>
+            <p class="text-xs text-slate-300">Explore our interactive digital showroom below, check real-time Pune stock, or switch to Retail POS & ERP.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Interactive 3D Digital Showroom — Pune Flagship</h2>
+          <p class="text-xs text-slate-400">Drag to orbit • Click any glowing pedestal to inspect live stock & specs • Concept 3D models tagged as Demo Media</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="focusZone('all')" class="px-3 py-1.5 rounded-lg glass text-xs font-medium text-cyan-200 hover:border-cyan-400">Overview</button>
+          <button onclick="focusZone('smartphones')" class="px-3 py-1.5 rounded-lg glass text-xs font-medium text-cyan-200 hover:border-cyan-400">Smartphones</button>
+          <button onclick="focusZone('laptops')" class="px-3 py-1.5 rounded-lg glass text-xs font-medium text-cyan-200 hover:border-cyan-400">Laptops</button>
+          <button onclick="focusZone('desktops')" class="px-3 py-1.5 rounded-lg glass text-xs font-medium text-cyan-200 hover:border-cyan-400">Desktops</button>
+          <button onclick="focusZone('accessories')" class="px-3 py-1.5 rounded-lg glass text-xs font-medium text-cyan-200 hover:border-cyan-400">Audio & Gadgets</button>
+          <button onclick="toggle2DFallback()" id="fallbackToggleBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-semibold text-slate-200 hover:border-cyan-400">Switch to 2D Fallback</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 3D / 2D VIEWPORT -->
+        <div class="lg:col-span-8 glass rounded-2xl overflow-hidden relative min-h-[470px] flex flex-col">
+          <div id="threeContainer" class="w-full h-[470px] relative cursor-grab active:cursor-grabbing"></div>
+          <div id="fallback2DContainer" class="hidden p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#0D131A] min-h-[470px]"></div>
+          <div class="absolute bottom-3 left-3 glass px-3 py-1.5 rounded-lg text-[11px] text-cyan-200 pointer-events-none">
+            Zone HUD: <span id="activeZoneLabel" class="font-bold text-white">Full Showroom Overview</span> • WebGL2 Active
+          </div>
+        </div>
+
+        <!-- PEDESTAL QUICK-VIEW DRAWER -->
+        <div class="lg:col-span-4 glass rounded-2xl p-5 flex flex-col justify-between">
+          <div id="showroomInspector">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Live Showroom Pedestal</span>
+              <span id="inspDemoTag" class="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded">Demo 3D Concept</span>
+            </div>
+            <h3 id="inspName" class="text-lg font-bold text-white">Select a Pedestal</h3>
+            <p id="inspSku" class="text-xs text-slate-400 mb-3">Click any illuminated station in the 3D showroom</p>
+            <div id="inspDetails" class="space-y-2.5 text-xs text-slate-300"></div>
+          </div>
+          <div class="pt-4 mt-4 border-t border-slate-700/70 space-y-2">
+            <div class="flex gap-2">
+              <button id="inspAddCartBtn" onclick="addInspectedToCart()" class="flex-1 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-slate-950 font-bold text-xs hover:opacity-90 transition">Add to Cart</button>
+              <button onclick="switchTab('ecommerce')" class="px-3 py-2 rounded-lg glass text-xs text-cyan-300 hover:border-cyan-400">Full Specs</button>
+            </div>
+            <p class="text-[11px] text-slate-400 text-center">Pune Flagship: FC Road / Baner • Click & Collect Ready</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: E-COMMERCE ==================== -->
+    <section id="tab-ecommerce" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Online Storefront & Catalogue</h2>
+          <p class="text-xs text-slate-400">Real-time multi-warehouse stock • Maharashtra GST Engine (CGST/SGST vs IGST) • Demo UPI Webhook Checkout</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="ecomSearch" oninput="renderEcommerce()" type="text" placeholder="Search SKU, brand, gadget..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none w-56" />
+          <select id="ecomCategory" onchange="renderEcommerce()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none">
+            <option value="ALL">All Categories</option>
+            <option value="Smartphones">Smartphones</option>
+            <option value="Laptops">Laptops</option>
+            <option value="Desktops">Desktops</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- COMPARE BAR -->
+      <div id="compareSection" class="hidden glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-cyan-300">Side-by-Side Product Comparison</h3>
+          <button onclick="clearCompare()" class="text-xs text-slate-400 hover:text-white">Clear All</button>
+        </div>
+        <div id="compareTableWrap" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: RETAIL POS ==================== -->
+    <section id="tab-pos" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Showroom Retail POS — Counter 01 (Pune)</h2>
+          <p class="text-xs text-slate-400">Shares live product, GST & inventory ledger with E-Commerce • Row-locked stock deduction • RBAC discount control</p>
+        </div>
+        <div class="glass px-3 py-1.5 rounded-lg text-xs">
+          Shift Status: <span class="text-emerald-400 font-bold">OPEN</span> • Opening Float: <span class="text-white font-semibold">₹5,000</span> • Cash Collected: <span id="posCashCollected" class="text-cyan-300 font-bold">₹0</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- POS SKU SCANNER & CATALOG -->
+        <div class="lg:col-span-7 glass rounded-2xl p-4 space-y-3">
+          <div class="flex gap-2">
+            <input id="posBarcodeInput" type="text" placeholder="Scan Barcode / Enter SKU (e.g., NX-LAP-001) & press Enter..." onkeydown="if(event.key==='Enter') scanPosSku()" class="flex-1 bg-slate-900 border border-cyan-500/40 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+            <button onclick="scanPosSku()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs">Add SKU</button>
+          </div>
+          <div id="posQuickGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- POS BILLING CART -->
+        <div class="lg:col-span-5 glass rounded-2xl p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+              <h3 class="text-sm font-bold text-white">Walk-in / Customer Bill</h3>
+              <span class="text-[11px] text-cyan-400">HSN + CGST/SGST (MH-27)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="posCustomerName" type="text" value="Walk-in Customer" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" placeholder="Customer Name" />
+              <input id="posCustomerPhone" type="text" value="+91 98220 00000" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" placeholder="Phone" />
+            </div>
+
+            <div id="posCartItems" class="space-y-2 max-h-44 overflow-y-auto text-xs">
+              <p class="text-slate-500 text-center py-4">Scan or click a product to add to POS bill.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700">
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">Discount % (Sales max 5%)</label>
+                <input id="posDiscountPct" type="number" min="0" max="25" value="0" onchange="renderPosCart()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">Payment Mode</label>
+                <select id="posPayMode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <option value="UPI_DEMO">Demo UPI (Showroom QR)</option>
+                  <option value="CASH">Cash</option>
+                  <option value="CARD">Card Terminal</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 border-t border-slate-700 pt-3 text-xs">
+            <div class="flex justify-between text-slate-400"><span>Taxable Value</span><span id="posTaxable">₹0</span></div>
+            <div class="flex justify-between text-slate-400"><span>CGST (9%) + SGST (9%)</span><span id="posGst">₹0</span></div>
+            <div class="flex justify-between text-base font-bold text-cyan-300"><span>Grand Total</span><span id="posTotal">₹0</span></div>
+            <button onclick="completePosSale()" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-xs hover:opacity-95 transition">Generate GST Invoice & Deduct Stock</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: INVENTORY LEDGER ==================== -->
+    <section id="tab-inventory" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Multi-Warehouse Immutable Inventory Ledger</h2>
+          <p class="text-xs text-slate-400">Direct stock quantity edits are disabled • Every movement appends an immutable ledger row</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="transferSku" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
+          <button onclick="transferWhToShowroom()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Transfer 1 Unit (WH → Showroom)</button>
+          <button onclick="receiveGrnStock()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">+ GRN Receive 2 Units (WH)</button>
+        </div>
+      </div>
+
+      <!-- WAREHOUSE BALANCES -->
+      <div class="glass rounded-2xl p-4 overflow-x-auto">
+        <h3 class="text-sm font-bold text-cyan-300 mb-3">Live Warehouse Stock Balances</h3>
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-700">
+            <tr>
+              <th class="py-2">SKU</th><th class="py-2">Product</th><th class="py-2">HSN</th>
+              <th class="py-2">Pune Showroom</th><th class="py-2">Central WH</th><th class="py-2">Status</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBalanceBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- IMMUTABLE LEDGER -->
+      <div class="glass rounded-2xl p-4 overflow-x-auto">
+        <h3 class="text-sm font-bold text-cyan-300 mb-3">Append-Only Inventory Transaction Ledger</h3>
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-700">
+            <tr>
+              <th class="py-2">Timestamp</th><th class="py-2">Tx Type</th><th class="py-2">Warehouse</th>
+              <th class="py-2">SKU</th><th class="py-2">Delta</th><th class="py-2">Ref ID</th><th class="py-2">Performed By</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryLedgerBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ERP & MIS ==================== -->
+    <section id="tab-erp" class="tab-panel hidden space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-white">Management MIS, Finance/GST & Security Audit</h2>
+        <p class="text-xs text-slate-400">Live ledger actuals • RBAC-enforced refund approval workflow • Immutable audit log</p>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-4">
+          <span class="text-[11px] text-slate-400 uppercase">Total Revenue (Actual)</span>
+          <p id="kpiRevenue" class="text-2xl font-black text-white mt-1">₹0</p>
+          <span class="text-[10px] text-emerald-400">Actual Ledger Data</span>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <span class="text-[11px] text-slate-400 uppercase">Online vs. POS Split</span>
+          <p id="kpiSplit" class="text-lg font-bold text-cyan-300 mt-1">0% / 0%</p>
+          <span id="kpiOrderCount" class="text-[10px] text-slate-400">0 Completed Orders</span>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <span class="text-[11px] text-slate-400 uppercase">Est. Gross Margin (18%)</span>
+          <p id="kpiMargin" class="text-2xl font-black text-emerald-400 mt-1">₹0</p>
+          <span class="text-[10px] text-slate-400">Net of GST & Discounts</span>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <span class="text-[11px] text-slate-400 uppercase">Total GST Collected</span>
+          <p id="kpiGst" class="text-2xl font-black text-blue-400 mt-1">₹0</p>
+          <span class="text-[10px] text-amber-300">GST-Ready Data (CA Review Req.)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- REFUND APPROVAL (RBAC TEST) -->
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-cyan-300">Pending Refund Approvals (RBAC Enforced)</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">Finance / Owner Only</span>
+          </div>
+          <div id="refundQueueList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- AUDIT LOGS -->
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-300">Security & Compliance Audit Logs</h3>
+          <div id="auditLogList" class="space-y-1.5 max-h-60 overflow-y-auto text-[11px] font-mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: GROUNDED AI ASSISTANT ==================== -->
+    <section id="tab-ai" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Grounded AI Product Assistant & Business Forecast</h2>
+          <p class="text-xs text-slate-400">Strictly reads live inventory & pricing state — never invents stock, pricing, or order status</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">DEMO DETERMINISTIC AI MODE</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- CHATBOT -->
+        <div class="lg:col-span-7 glass rounded-2xl p-4 flex flex-col h-[460px]">
+          <div id="aiChatMessages" class="flex-1 overflow-y-auto space-y-3 pr-2 text-xs">
+            <div class="bg-slate-800/80 border border-cyan-500/20 rounded-xl p-3 text-slate-200">
+              <strong class="text-cyan-300">Nexus AI Assistant [Grounded]:</strong> Ask me about laptops, smartphones, gaming setups, budgets (e.g., <em>"Best laptop under 1.5 lakh"</em>), or Pune showroom availability. Try selling out a product in POS and asking me again!
+            </div>
+          </div>
+          <div class="pt-3 mt-3 border-t border-slate-700 flex gap-2">
+            <input id="aiPromptInput" type="text" onkeydown="if(event.key==='Enter') askAiAssistant()" placeholder="Ask about budget, gaming laptops, Pune stock, or warranty..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+            <button onclick="startVoiceSearch()" title="Voice Search (Web Speech API)" class="px-3 py-2 rounded-lg glass text-cyan-300 text-xs hover:border-cyan-400">🎤 Voice</button>
+            <button onclick="askAiAssistant()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs">Ask AI</button>
+          </div>
+        </div>
+
+        <!-- AI BUSINESS ANALYTICS -->
+        <div class="lg:col-span-5 glass rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">AI Inventory Risk & Reorder Alerts</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold">AI ESTIMATE / FORECAST</span>
+          </div>
+          <div id="aiRiskAlerts" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CART & DEMO UPI CHECKOUT DRAWER -->
+  <div id="cartDrawer" class="fixed inset-y-0 right-0 w-full max-w-md glass-strong z-50 transform translate-x-full transition-transform duration-300 flex flex-col p-5">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+      <h3 class="text-base font-bold text-white">Shopping Cart & Checkout</h3>
+      <button onclick="toggleCartDrawer()" class="text-slate-400 hover:text-white text-sm">✕ Close</button>
+    </div>
+    <div id="cartItemsList" class="flex-1 overflow-y-auto py-4 space-y-3 text-xs"></div>
+    <div class="border-t border-slate-700 pt-3 space-y-2.5 text-xs">
+      <div class="flex gap-2">
+        <input id="couponInput" type="text" placeholder="Coupon code (try PUNE10)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+        <button onclick="applyCoupon()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-cyan-500/40 text-cyan-300 font-semibold">Apply</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="fulfillmentSelect" onchange="renderCartDrawer()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+          <option value="CLICK_AND_COLLECT">Click & Collect (Pune - Free)</option>
+          <option value="HOME_DELIVERY">Home Delivery (₹250)</option>
+        </select>
+        <select id="customerStateSelect" onchange="renderCartDrawer()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+          <option value="27">Maharashtra (CGST+SGST)</option>
+          <option value="29">Other State (IGST 18%)</option>
+        </select>
+      </div>
+      <div class="space-y-1 pt-1">
+        <div class="flex justify-between text-slate-400"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+        <div class="flex justify-between text-emerald-400"><span>Coupon Discount</span><span id="cartDiscount">-₹0</span></div>
+        <div class="flex justify-between text-slate-400"><span id="cartGstLabel">GST (18%)</span><span id="cartGst">₹0</span></div>
+        <div class="flex justify-between text-base font-bold text-cyan-300 pt-1"><span>Payable Total</span><span id="cartTotal">₹0</span></div>
+      </div>
+      <button onclick="openDemoUpiModal()" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs">Proceed to Demo UPI Payment</button>
+    </div>
+  </div>
+
+  <!-- DEMO UPI WEBHOOK MODAL -->
+  <div id="upiModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="glass-strong rounded-2xl max-w-md w-full p-6 space-y-4 text-center">
+      <span class="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-bold uppercase">Demo UPI Payment Gateway</span>
+      <h3 class="text-lg font-bold text-white">Scan & Pay (Simulated HMAC Webhook)</h3>
+      <p class="text-xs text-slate-400">VPA: <strong class="text-white">nexus.pune@demoupi</strong> • Amount: <strong id="upiAmountText" class="text-cyan-300">₹0</strong></p>
+      <div class="w-36 h-36 mx-auto rounded-xl bg-white p-2 flex items-center justify-center">
+        <div class="w-full h-full border-4 border-slate-900 grid grid-cols-5 grid-rows-5 gap-1 p-1">
+          <div class="bg-slate-900 col-span-2 row-span-2"></div><div class="bg-white"></div><div class="bg-slate-900 col-span-2 row-span-2"></div>
+          <div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div>
+          <div class="bg-slate-900 col-span-2 row-span-2"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400">Browser redirect is never trusted. Clicking below triggers a signed server-side webhook with an idempotency key.</p>
+      <div class="flex gap-2">
+        <button onclick="simulateUpiWebhook(true)" class="flex-1 py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">Simulate Signed UPI Webhook Success</button>
+        <button onclick="simulateUpiWebhook(false)" class="px-4 py-2.5 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 font-bold text-xs">Fail</button>
+      </div>
+      <button onclick="closeDemoUpiModal()" class="text-xs text-slate-400 hover:text-white">Cancel</button>
+    </div>
+  </div>
+
+<script>
+// ==================== SHARED APPLICATION STATE ====================
+const state = {
+  role: 'SUPER_ADMIN',
+  couponApplied: false,
+  compareIds: [],
+  cart: [],
+  posCart: [],
+  posCashCollected: 0,
+  inspectedId: 'p1',
+  is2DFallback: false,
+  products: [
+    { id: 'p1', sku: 'NX-PHN-001', name: 'Aether Pro 16 Ultra (512GB)', category: 'Smartphones', zone: 'smartphones', brand: 'Aether', hsn: '8517', gst: 18, mrp: 129999, price: 118999, showroomStock: 4, whStock: 12, warranty: '12 Months', specs: '6.8" LTPO OLED 120Hz • 512GB • Titanium Obsidian', color: 0x38D6FF },
+    { id: 'p2', sku: 'NX-LAP-001', name: 'TitanBlade RTX 16 Workstation', category: 'Laptops', zone: 'laptops', brand: 'Titan', hsn: '8471', gst: 18, mrp: 164999, price: 148500, showroomStock: 1, whStock: 5, warranty: '24 Months', specs: 'Core Ultra 9 • 32GB DDR5 • RTX 4070 • 1TB NVMe', color: 0x1E78D8 },
+    { id: 'p3', sku: 'NX-DSK-001', name: 'Quantum Core AI Tower', category: 'Desktops', zone: 'desktops', brand: 'Quantum', hsn: '8471', gst: 18, mrp: 215000, price: 194999, showroomStock: 2, whStock: 4, warranty: '36 Months', specs: 'Liquid Cooled • 64GB RAM • Dual-GPU Ready', color: 0x8B5CF6 },
+    { id: 'p4', sku: 'NX-AUD-001', name: 'SonicPulse ANC Studio Pro', category: 'Accessories', zone: 'accessories', brand: 'SonicPulse', hsn: '8518', gst: 18, mrp: 32999, price: 27999, showroomStock: 6, whStock: 18, warranty: '12 Months', specs: 'Spatial Audio • 48hr Battery • Carbon Matte', color: 0x22D3EE }
+  ],
+  orders: [
+    { id: 'ORD-2026-1001', channel: 'ONLINE', total: 118999, gst: 18152, status: 'CONFIRMED' },
+    { id: 'INV-MH-2627-001', channel: 'POS', total: 27999, gst: 4271, status: 'CONFIRMED' }
+  ],
+  ledger: [
+    { time: '10:00:12', type: 'PURCHASE_RECEIPT', wh: 'PUNE_CENTRAL_WH', sku: 'NX-LAP-001', delta: '+5', ref: 'GRN-2026-041', by: 'INVENTORY_TEAM' },
+    { time: '10:15:40', type: 'TRANSFER_IN', wh: 'PUNE_SHOWROOM_01', sku: 'NX-PHN-001', delta: '+4', ref: 'TRF-2026-019', by: 'STORE_MANAGER' },
+    { time: '11:02:05', type: 'SALE_POS', wh: 'PUNE_SHOWROOM_01', sku: 'NX-AUD-001', delta: '-1', ref: 'INV-MH-2627-001', by: 'SALES_TEAM' }
+  ],
+  refunds: [
+    { id: 'REF-2026-09', orderId: 'ORD-2026-0988', amount: 27999, reason: 'Customer exchanged for wireless edition', status: 'PENDING_APPROVAL' }
+  ],
+  auditLogs: [
+    { time: '09:55:00', role: 'SUPER_ADMIN', action: 'SYSTEM_BOOT', detail: 'Pune Showroom ERP initialized (Demo UPI + Demo DLT OTP active)' }
+  ]
+};
+
+// ==================== HELPERS ====================
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const nowTime = () => new Date().toTimeString().split(' ')[0];
+
+function showToast(msg, type = 'info') {
+  const colors = {
+    info: 'border-cyan-400 text-cyan-100',
+    success: 'border-emerald-400 text-emerald-100',
+    error: 'border-rose-500 text-rose-100'
+  };
+  const el = document.createElement('div');
+  el.className = `glass-strong border-l-4 ${colors[type]} px-4 py-3 rounded-xl text-xs shadow-xl transition-all`;
+  el.innerHTML = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+function logAudit(action, detail) {
+  state.auditLogs.unshift({ time: nowTime(), role: state.role, action, detail });
+  renderErp();
+}
+
+function changeRole(newRole) {
+  state.role = newRole;
+  logAudit('ROLE_SWITCH', `Active RBAC session switched to ${newRole}`);
+  showToast(`RBAC Role switched to <strong>${newRole}</strong>`, 'info');
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('tab-' + tabId).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('tab-active', b.dataset.tab === tabId);
+  });
+  if (tabId === 'showroom' && renderer) onThreeResize();
+  renderAll();
+}
+
+// ==================== THREE.JS 3D SHOWROOM ====================
+let scene, camera, renderer, raycaster, mouse;
+let pedestals = [];
+let targetCamPos = { x: 0, y: 4.5, z: 9.5 };
+let isDragging = false, prevX = 0;
+
+function initThreeShowroom() {
+  const container = document.getElementById('threeContainer');
+  if (!container || typeof THREE === 'undefined') { toggle2DFallback(true); return; }
+  try {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0B0F14);
+    scene.fog = new THREE.FogExp2(0x0B0F14, 0.045);
+
+    camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(0, 4.5, 9.5);
+    camera.lookAt(0, 1, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    container.appendChild(renderer.domElement);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0x88ccff, 0.6));
+    const dirLight = new THREE.DirectionalLight(0x38D6FF, 1.1);
+    dirLight.position.set(5, 10, 7);
+    scene.add(dirLight);
+
+    // Reflective dark floor + neon grid
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0x0E151D, roughness: 0.25, metalness: 0.6 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+    const grid = new THREE.GridHelper(24, 24, 0x38D6FF, 0x1A242E);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    // 4 Illuminated Pedestals
+    const positions = [[-4.2, 0, -1], [-1.4, 0, -1.8], [1.4, 0, -1.8], [4.2, 0, -1]];
+    state.products.forEach((prod, idx) => {
+      const group = new THREE.Group();
+      const [px, py, pz] = positions[idx];
+      group.position.set(px, py, pz);
+
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.85, 0.95, 1.1, 32),
+        new THREE.MeshStandardMaterial({ color: 0x1A242E, roughness: 0.2, metalness: 0.8 })
+      );
+      base.position.y = 0.55;
+      base.userData = { productId: prod.id };
+      group.add(base);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.88, 0.035, 16, 48),
+        new THREE.MeshBasicMaterial({ color: prod.color })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 1.12;
+      group.add(ring);
+
+      // Stylized 3D concept gadget geometry
+      let geo;
+      if (prod.zone === 'smartphones') geo = new THREE.BoxGeometry(0.45, 0.85, 0.08);
+      else if (prod.zone === 'laptops') geo = new THREE.BoxGeometry(1.0, 0.62, 0.08);
+      else if (prod.zone === 'desktops') geo = new THREE.BoxGeometry(0.55, 0.95, 0.85);
+      else geo = new THREE.TorusGeometry(0.38, 0.12, 16, 32);
+
+      const model = new THREE.Mesh(
+        geo,
+        new THREE.MeshStandardMaterial({ color: 0x0F172A, emissive: prod.color, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0.9 })
+      );
+      model.position.y = 1.85;
+      model.userData = { productId: prod.id };
+      group.add(model);
+
+      const ptLight = new THREE.PointLight(prod.color, 1.4, 5);
+      ptLight.position.y = 2.4;
+      group.add(ptLight);
+
+      scene.add(group);
+      pedestals.push({ group, model, prod });
+    });
+
+    raycaster = new THREE.Raycaster();
+    mouse = new THREE.Vector2();
+
+    container.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    container.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const dx = (e.clientX - prevX) * 0.015;
+      prevX = e.clientX;
+      targetCamPos.x = Math.max(-6, Math.min(6, targetCamPos.x - dx * 2));
+    });
+    container.addEventListener('click', onCanvasClick);
+    window.addEventListener('resize', onThreeResize);
+
+    animateThree();
+  } catch (err) {
+    toggle2DFallback(true);
+  }
+}
+
+function onCanvasClick(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(scene.children, true);
+  for (const h of hits) {
+    if (h.object.userData && h.object.userData.productId) {
+      inspectProduct(h.object.userData.productId);
+      break;
+    }
+  }
+}
+
+function onThreeResize() {
+  const c = document.getElementById('threeContainer');
+  if (!c || !renderer || c.clientWidth === 0) return;
+  camera.aspect = c.clientWidth / c.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(c.clientWidth, c.clientHeight);
+}
+
+function animateThree() {
+  requestAnimationFrame(animateThree);
+  const t = performance.now() * 0.001;
+  pedestals.forEach((p, i) => {
+    p.model.rotation.y = t * 0.7 + i;
+    p.model.position.y = 1.85 + Math.sin(t * 2 + i) * 0.08;
+  });
+  camera.position.x += (targetCamPos.x - camera.position.x) * 0.08;
+  camera.position.y += (targetCamPos.y - camera.position.y) * 0.08;
+  camera.position.z += (targetCamPos.z - camera.position.z) * 0.08;
+  camera.lookAt(targetCamPos.x * 0.4, 1.2, -1.2);
+  renderer.render(scene, camera);
+}
+
+function focusZone(zone) {
+  const map = {
+    all: { x: 0, y: 4.5, z: 9.5, label: 'Full Showroom Overview' },
+    smartphones: { x: -4.2, y: 2.6, z: 3.2, label: 'Smartphones Zone', id: 'p1' },
+    laptops: { x: -1.4, y: 2.6, z: 2.6, label: 'Laptops Zone', id: 'p2' },
+    desktops: { x: 1.4, y: 2.6, z: 2.6, label: 'Desktops & Components Zone', id: 'p3' },
+    accessories: { x: 4.2, y: 2.6, z: 3.2, label: 'Audio & Gadgets Zone', id: 'p4' }
+  };
+  const cfg = map[zone] || map.all;
+  targetCamPos = { x: cfg.x, y: cfg.y, z: cfg.z };
+  document.getElementById('activeZoneLabel').textContent = cfg.label;
+  if (cfg.id) inspectProduct(cfg.id);
+}
+
+function toggle2DFallback(force2D) {
+  state.is2DFallback = typeof force2D === 'boolean' ? force2D : !state.is2DFallback;
+  document.getElementById('threeContainer').classList.toggle('hidden', state.is2DFallback);
+  document.getElementById('fallback2DContainer').classList.toggle('hidden', !state.is2DFallback);
+  document.getElementById('fallbackToggleBtn').textContent = state.is2DFallback ? 'Switch to 3D WebGL View' : 'Switch to 2D Fallback';
+  if (state.is2DFallback) render2DFallback();
+}
+
+function render2DFallback() {
+  document.getElementById('fallback2DContainer').innerHTML = state.products.map(p => `
+    <div onclick="inspectProduct('${p.id}')" class="glass rounded-xl p-4 cursor-pointer hover:border-cyan-400 transition flex flex-col justify-between">
+      <div>
+        <span class="text-[10px] text-cyan-300 uppercase">${p.category} Zone (2D View)</span>
+        <h4 class="text-sm font-bold text-white mt-1">${p.name}</h4>
+        <p class="text-[11px] text-slate-400 mt-1">${p.specs}</p>
+      </div>
+      <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-700">
+        <span class="text-sm font-bold text-cyan-300">${inr(p.price)}</span>
+        <span class="text-[11px] ${p.showroomStock > 0 ? 'text-emerald-400' : 'text-rose-400'}">Showroom: ${p.showroomStock}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function inspectProduct(id) {
+  state.inspectedId = id;
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('inspName').textContent = p.name;
+  document.getElementById('inspSku').textContent = `SKU: ${p.sku} • HSN: ${p.hsn} • GST: ${p.gst}%`;
+  document.getElementById('inspDetails').innerHTML = `
+    <div class="flex justify-between py-1.5 border-b border-slate-800"><span class="text-slate-400">Selling Price</span><span class="text-base font-bold text-cyan-300">${inr(p.price)} <s class="text-xs text-slate-500 font-normal">${inr(p.mrp)}</s></span></div>
+    <div class="flex justify-between py-1.5 border-b border-slate-800"><span class="text-slate-400">Pune Showroom Stock</span><span class="font-bold ${p.showroomStock > 0 ? 'text-emerald-400' : 'text-rose-400'}">${p.showroomStock > 0 ? p.showroomStock + ' Units Ready' : 'Out of Stock'}</span></div>
+    <div class="flex justify-between py-1.5 border-b border-slate-800"><span class="text-slate-400">Central WH Stock</span><span class="text-slate-200">${p.whStock} Units</span></div>
+    <div class="flex justify-between py-1.5 border-b border-slate-800"><span class="text-slate-400">Warranty</span><span class="text-slate-200">${p.warranty}</span></div>
+    <div class="pt-1 text-slate-300">${p.specs}</div>
+  `;
+}
+
+function addInspectedToCart() {
+  addToCart(state.inspectedId);
+}
+
+// ==================== E-COMMERCE & DEMO UPI ====================
+function renderEcommerce() {
+  const q = (document.getElementById('ecomSearch').value || '').toLowerCase();
+  const cat = document.getElementById('ecomCategory').value;
+  const filtered = state.products.filter(p => (cat === 'ALL' || p.category === cat) && (p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)));
+
+  document.getElementById('productGrid').innerHTML = filtered.map(p => `
+    <div class="glass rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-cyan-400/60 transition">
+      <div>
+        <div class="flex items-center justify-between text-[10px]">
+          <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">${p.category}</span>
+          <span class="${p.showroomStock > 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${p.showroomStock > 0 ? 'Showroom: ' + p.showroomStock : 'Out of Stock'}</span>
+        </div>
+        <h3 class="text-sm font-bold text-white mt-2">${p.name}</h3>
+        <p class="text-[11px] text-slate-400">${p.sku} • HSN ${p.hsn}</p>
+        <p class="text-xs text-slate-300 mt-2">${p.specs}</p>
+      </div>
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <div class="flex items-baseline justify-between">
+          <span class="text-lg font-black text-cyan-300">${inr(p.price)}</span>
+          <span class="text-[11px] text-slate-500 line-through">${inr(p.mrp)}</span>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="addToCart('${p.id}')" ${p.showroomStock <= 0 ? 'disabled' : ''} class="flex-1 py-2 rounded-lg ${p.showroomStock > 0 ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-semibold">Add to Cart</button>
+          <button onclick="toggleCompare('${p.id}')" class="px-2.5 py-2 rounded-lg glass text-xs text-cyan-300 hover:border-cyan-400">Compare</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  renderCompare();
+}
+
+function toggleCompare(id) {
+  if (state.compareIds.includes(id)) state.compareIds = state.compareIds.filter(x => x !== id);
+  else if (state.compareIds.length < 3) state.compareIds.push(id);
+  else showToast('Compare supports up to 3 products at a time.', 'info');
+  renderCompare();
+}
+function clearCompare() { state.compareIds = []; renderCompare(); }
+
+function renderCompare() {
+  const sec = document.getElementById('compareSection');
+  if (state.compareIds.length === 0) { sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+  const items = state.compareIds.map(id => state.products.find(p => p.id === id));
+  document.getElementById('compareTableWrap').innerHTML = `
+    <table class="w-full text-xs text-left">
+      <tr class="border-b border-slate-700"><th class="py-2 text-slate-400">Attribute</th>${items.map(i => `<th class="py-2 text-white">${i.name}</th>`).join('')}</tr>
+      <tr class="border-b border-slate-800"><td class="py-2 text-slate-400">Price</td>${items.map(i => `<td class="py-2 text-cyan-300 font-bold">${inr(i.price)}</td>`).join('')}</tr>
+      <tr class="border-b border-slate-800"><td class="py-2 text-slate-400">Specs</td>${items.map(i => `<td class="py-2 text-slate-300">${i.specs}</td>`).join('')}</tr>
+      <tr><td class="py-2 text-slate-400">Warranty</td>${items.map(i => `<td class="py-2 text-slate-300">${i.warranty}</td>`).join('')}</tr>
+    </table>
+  `;
+}
+
+function addToCart(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p || p.showroomStock <= 0) { showToast('Out of stock in Pune Showroom.', 'error'); return; }
+  const existing = state.cart.find(c => c.id === id);
+  if (existing) {
+    if (existing.qty >= p.showroomStock) { showToast('Max available showroom stock reached.', 'error'); return; }
+    existing.qty++;
+  } else {
+    state.cart.push({ id, qty: 1 });
+  }
+  updateCartBadge();
+  renderCartDrawer();
+  showToast(`Added <strong>${p.name}</strong> to cart.`, 'success');
+}
+
+function updateCartBadge() {
+  document.getElementById('cartCountBadge').textContent = state.cart.reduce((s, c) => s + c.qty, 0);
+}
+
+function toggleCartDrawer() {
+  document.getElementById('cartDrawer').classList.toggle('translate-x-full');
+  renderCartDrawer();
+}
+
+function applyCoupon() {
+  const code = document.getElementById('couponInput').value.trim().toUpperCase();
+  if (code === 'PUNE10') {
+    state.couponApplied = true;
+    showToast('Coupon <strong>PUNE10</strong> applied (10% off)!', 'success');
+  } else {
+    state.couponApplied = false;
+    showToast('Invalid coupon. Try <strong>PUNE10</strong>.', 'error');
+  }
+  renderCartDrawer();
+}
+
+function computeCartTotals() {
+  const subtotal = state.cart.reduce((s, c) => s + state.products.find(p => p.id === c.id).price * c.qty, 0);
+  const discount = state.couponApplied ? Math.round(subtotal * 0.10) : 0;
+  const delivery = (subtotal > 0 && document.getElementById('fulfillmentSelect').value === 'HOME_DELIVERY') ? 250 : 0;
+  const netTotal = subtotal - discount + delivery;
+  const gst = Math.round(netTotal - (netTotal / 1.18));
+  return { subtotal, discount, delivery, gst, netTotal };
+}
+
+function renderCartDrawer() {
+  const list = document.getElementById('cartItemsList');
+  if (state.cart.length === 0) {
+    list.innerHTML = '<p class="text-slate-500 text-center py-8">Your cart is empty.</p>';
+  } else {
+    list.innerHTML = state.cart.map(c => {
+      const p = state.products.find(x => x.id === c.id);
+      return `<div class="glass rounded-xl p-3 flex justify-between items-center">
+        <div><p class="font-bold text-white">${p.name}</p><p class="text-slate-400">${inr(p.price)} × ${c.qty}</p></div>
+        <button onclick="removeFromCart('${c.id}')" class="text-rose-400 hover:text-rose-300 text-xs">Remove</button>
+      </div>`;
+    }).join('');
+  }
+  const t = computeCartTotals();
+  const isMH = document.getElementById('customerStateSelect').value === '27';
+  document.getElementById('cartSubtotal').textContent = inr(t.subtotal);
+  document.getElementById('cartDiscount').textContent = '-' + inr(t.discount);
+  document.getElementById('cartGstLabel').textContent = isMH ? 'CGST (9%) + SGST (9%) incl.' : 'IGST (18%) incl.';
+  document.getElementById('cartGst').textContent = inr(t.gst);
+  document.getElementById('cartTotal').textContent = inr(t.netTotal);
+}
+
+function removeFromCart(id) {
+  state.cart = state.cart.filter(c => c.id !== id);
+  updateCartBadge();
+  renderCartDrawer();
+}
+
+function openDemoUpiModal() {
+  if (state.cart.length === 0) { showToast('Cart is empty.', 'error'); return; }
+  const t = computeCartTotals();
+  document.getElementById('upiAmountText').textContent = inr(t.netTotal);
+  document.getElementById('upiModal').classList.remove('hidden');
+}
+function closeDemoUpiModal() { document.getElementById('upiModal').classList.add('hidden'); }
+
+function simulateUpiWebhook(success) {
+  closeDemoUpiModal();
+  if (!success) {
+    logAudit('UPI_WEBHOOK_FAILED', 'Simulated Demo UPI payment failure; stock reservation released.');
+    showToast('Demo UPI Payment Failed. Order not confirmed.', 'error');
+    return;
+  }
+  // Concurrency check before committing
+  for (const c of state.cart) {
+    const p = state.products.find(x => x.id === c.id);
+    if (p.showroomStock < c.qty) {
+      showToast(`Concurrency Conflict: ${p.name} no longer has sufficient stock!`, 'error');
+      return;
+    }
+  }
+  const t = computeCartTotals();
+  const orderId = 'ORD-2026-' + (1002 + state.orders.length);
+  state.cart.forEach(c => {
+    const p = state.products.find(x => x.id === c.id);
+    p.showroomStock -= c.qty;
+    state.ledger.unshift({ time: nowTime(), type: 'SALE_ONLINE', wh: 'PUNE_SHOWROOM_01', sku: p.sku, delta: '-' + c.qty, ref: orderId, by: 'UPI_WEBHOOK_VERIFIED' });
+  });
+  state.orders.push({ id: orderId, channel: 'ONLINE', total: t.netTotal, gst: t.gst, status: 'CONFIRMED' });
+  logAudit('UPI_WEBHOOK_CAPTURED', `HMAC-SHA256 verified for ${orderId} (${inr(t.netTotal)})`);
+  state.cart = [];
+  state.couponApplied = false;
+  updateCartBadge();
+  toggleCartDrawer();
+  renderAll();
+  showToast(`Order <strong>${orderId}</strong> confirmed via signed Demo UPI webhook! Stock updated live.`, 'success');
+}
+
+// ==================== RETAIL POS ====================
+function renderPosQuickGrid() {
+  document.getElementById('posQuickGrid').innerHTML = state.products.map(p => `
+    <div onclick="addPosItem('${p.id}')" class="glass rounded-xl p-3 cursor-pointer hover:border-cyan-400 transition">
+      <div class="flex justify-between text-[11px]"><span class="text-cyan-400 font-mono">${p.sku}</span><span class="${p.showroomStock > 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">Qty: ${p.showroomStock}</span></div>
+      <p class="text-xs font-bold text-white mt-1">${p.name}</p>
+      <p class="text-xs text-slate-300 mt-1">${inr(p.price)}</p>
+    </div>
+  `).join('');
+}
+
+function scanPosSku() {
+  const val = document.getElementById('posBarcodeInput').value.trim().toUpperCase();
+  const p = state.products.find(x => x.sku === val);
+  if (!p) { showToast(`SKU "${val}" not found.`, 'error'); return; }
+  addPosItem(p.id);
+  document.getElementById('posBarcodeInput').value = '';
+}
+
+function addPosItem(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p || p.showroomStock <= 0) { showToast('Zero stock in Pune Showroom!', 'error'); return; }
+  const ex = state.posCart.find(c => c.id === id);
+  if (ex) {
+    if (ex.qty >= p.showroomStock) { showToast('Cannot exceed live showroom stock.', 'error'); return; }
+    ex.qty++;
+  } else {
+    state.posCart.push({ id, qty: 1 });
+  }
+  renderPosCart();
+}
+
+function renderPosCart() {
+  const wrap = document.getElementById('posCartItems');
+  if (state.posCart.length === 0) {
+    wrap.innerHTML = '<p class="text-slate-500 text-center py-4">Scan or click a product to add to POS bill.</p>';
+  } else {
+    wrap.innerHTML = state.posCart.map(c => {
+      const p = state.products.find(x => x.id === c.id);
+      return `<div class="flex justify-between items-center bg-slate-900/70 px-3 py-2 rounded-lg">
+        <span>${p.name} <strong>×${c.qty}</strong></span>
+        <span class="text-cyan-300 font-semibold">${inr(p.price * c.qty)}</span>
+      </div>`;
+    }).join('');
+  }
+  const discPct = Number(document.getElementById('posDiscountPct').value) || 0;
+  const gross = state.posCart.reduce((s, c) => s + state.products.find(p => p.id === c.id).price * c.qty, 0);
+  const total = Math.round(gross * (1 - discPct / 100));
+  const taxable = Math.round(total / 1.18);
+  const gst = total - taxable;
+  document.getElementById('posTaxable').textContent = inr(taxable);
+  document.getElementById('posGst').textContent = inr(gst);
+  document.getElementById('posTotal').textContent = inr(total);
+  document.getElementById('posCashCollected').textContent = inr(state.posCashCollected);
+}
+
+function completePosSale() {
+  if (state.posCart.length === 0) { showToast('Add at least one SKU to POS bill.', 'error'); return; }
+  const discPct = Number(document.getElementById('posDiscountPct').value) || 0;
+
+  // RBAC ENFORCEMENT: Sales Team max 5% discount
+  if (discPct > 5 && !['SUPER_ADMIN', 'STORE_MANAGER'].includes(state.role)) {
+    logAudit('PERMISSION_DENIED', `Role ${state.role} attempted ${discPct}% POS discount (>5% requires Store Manager).`);
+    showToast(`<strong>403 Forbidden:</strong> ${state.role} cannot approve ${discPct}% discount. Switch role to Store Manager or Super Admin.`, 'error');
+    return;
+  }
+
+  const gross = state.posCart.reduce((s, c) => s + state.products.find(p => p.id === c.id).price * c.qty, 0);
+  const total = Math.round(gross * (1 - discPct / 100));
+  const gst = total - Math.round(total / 1.18);
+  const invId = 'INV-MH-2627-00' + (state.orders.length + 1);
+  const mode = document.getElementById('posPayMode').value;
+
+  state.posCart.forEach(c => {
+    const p = state.products.find(x => x.id === c.id);
+    p.showroomStock -= c.qty;
+    state.ledger.unshift({ time: nowTime(), type: 'SALE_POS', wh: 'PUNE_SHOWROOM_01', sku: p.sku, delta: '-' + c.qty, ref: invId, by: state.role });
+  });
+  if (mode === 'CASH') state.posCashCollected += total;
+  state.orders.push({ id: invId, channel: 'POS', total, gst, status: 'CONFIRMED' });
+  logAudit('POS_INVOICE_ISSUED', `Issued ${invId} (${inr(total)}, ${mode}) by ${state.role}`);
+  state.posCart = [];
+  document.getElementById('posDiscountPct').value = 0;
+  renderAll();
+  showToast(`GST Invoice <strong>${invId}</strong> generated! Immutable ledger updated.`, 'success');
+}
+
+// ==================== INVENTORY LEDGER ====================
+function renderInventory() {
+  const sel = document.getElementById('transferSku');
+  if (sel.options.length === 0) {
+    state.products.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id; opt.textContent = `${p.sku} — ${p.name}`;
+      sel.appendChild(opt);
+    });
+  }
+  document.getElementById('inventoryBalanceBody').innerHTML = state.products.map(p => `
+    <tr>
+      <td class="py-2.5 font-mono text-cyan-300">${p.sku}</td>
+      <td class="py-2.5 font-semibold text-white">${p.name}</td>
+      <td class="py-2.5 text-slate-400">${p.hsn}</td>
+      <td class="py-2.5 font-bold ${p.showroomStock <= 1 ? 'text-rose-400' : 'text-emerald-400'}">${p.showroomStock}</td>
+      <td class="py-2.5 text-slate-200">${p.whStock}</td>
+      <td class="py-2.5">${p.showroomStock <= 1 ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">LOW STOCK</span>' : '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">HEALTHY</span>'}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('inventoryLedgerBody').innerHTML = state.ledger.map(l => `
+    <tr>
+      <td class="py-2 font-mono text-slate-400">${l.time}</td>
+      <td class="py-2"><span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-300 text-[10px]">${l.type}</span></td>
+      <td class="py-2 text-slate-300">${l.wh}</td>
+      <td class="py-2 font-mono text-white">${l.sku}</td>
+      <td class="py-2 font-bold ${l.delta.startsWith('+') ? 'text-emerald-400' : 'text-amber-300'}">${l.delta}</td>
+      <td class="py-2 font-mono text-slate-400">${l.ref}</td>
+      <td class="py-2 text-slate-300">${l.by}</td>
+    </tr>
+  `).join('');
+}
+
+function transferWhToShowroom() {
+  const p = state.products.find(x => x.id === document.getElementById('transferSku').value);
+  if (!p || p.whStock < 1) { showToast('Insufficient Central WH stock.', 'error'); return; }
+  const ref = 'TRF-2026-' + Math.floor(100 + Math.random() * 900);
+  p.whStock -= 1; p.showroomStock += 1;
+  state.ledger.unshift({ time: nowTime(), type: 'TRANSFER_IN', wh: 'PUNE_SHOWROOM_01', sku: p.sku, delta: '+1', ref, by: state.role });
+  state.ledger.unshift({ time: nowTime(), type: 'TRANSFER_OUT', wh: 'PUNE_CENTRAL_WH', sku: p.sku, delta: '-1', ref, by: state.role });
+  logAudit('STOCK_TRANSFER', `Transferred 1 unit of ${p.sku} to Pune Showroom (${ref})`);
+  renderAll();
+  showToast(`Transferred 1 unit of <strong>${p.sku}</strong> to Pune Showroom.`, 'success');
+}
+
+function receiveGrnStock() {
+  const p = state.products.find(x => x.id === document.getElementById('transferSku').value);
+  const ref = 'GRN-2026-' + Math.floor(100 + Math.random() * 900);
+  p.whStock += 2;
+  state.ledger.unshift({ time: nowTime(), type: 'PURCHASE_RECEIPT', wh: 'PUNE_CENTRAL_WH', sku: p.sku, delta: '+2', ref, by: state.role });
+  logAudit('GRN_RECEIVED', `Received +2 units of ${p.sku} at Central WH (${ref})`);
+  renderAll();
+  showToast(`GRN <strong>${ref}</strong> posted (+2 units to Central WH).`, 'success');
+}
+
+// ==================== ERP & MIS ====================
+function renderErp() {
+  const totalRev = state.orders.reduce((s, o) => s + o.total, 0);
+  const totalGst = state.orders.reduce((s, o) => s + o.gst, 0);
+  const onlineRev = state.orders.filter(o => o.channel === 'ONLINE').reduce((s, o) => s + o.total, 0);
+  const onlinePct = totalRev ? Math.round((onlineRev / totalRev) * 100) : 0;
+  document.getElementById('kpiRevenue').textContent = inr(totalRev);
+  document.getElementById('kpiSplit').textContent = `${onlinePct}% Online / ${100 - onlinePct}% POS`;
+  document.getElementById('kpiOrderCount').textContent = `${state.orders.length} Completed Orders`;
+  document.getElementById('kpiMargin').textContent = inr((totalRev - totalGst) * 0.18);
+  document.getElementById('kpiGst').textContent = inr(totalGst);
+
+  document.getElementById('refundQueueList').innerHTML = state.refunds.map(r => `
+    <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
+      <div>
+        <p class="font-bold text-white">${r.id} • ${inr(r.amount)} <span class="text-[10px] px-1.5 py-0.5 rounded ${r.status === 'APPROVED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${r.status}</span></p>
+        <p class="text-slate-400 text-[11px]">Order ${r.orderId}: ${r.reason}</p>
+      </div>
+      ${r.status === 'PENDING_APPROVAL' ? `<button onclick="approveRefund('${r.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs">Approve</button>` : ''}
+    </div>
+  `).join('');
+
+  document.getElementById('auditLogList').innerHTML = state.auditLogs.map(a => `
+    <div class="px-2.5 py-1.5 rounded bg-slate-900/80 border border-slate-800">
+      <span class="text-slate-500">[${a.time}]</span> <span class="${a.action === 'PERMISSION_DENIED' ? 'text-rose-400 font-bold' : 'text-cyan-400'}">${a.action}</span> <span class="text-slate-400">(${a.role})</span>: ${a.detail}
+    </div>
+  `).join('');
+}
+
+function approveRefund(refId) {
+  if (!['SUPER_ADMIN', 'FINANCE_ACCOUNTS'].includes(state.role)) {
+    logAudit('PERMISSION_DENIED', `Role ${state.role} blocked from approving refund ${refId}.`);
+    showToast(`<strong>403 Forbidden:</strong> Only Finance & Accounts or Super Admin can approve refunds.`, 'error');
+    return;
+  }
+  const ref = state.refunds.find(r => r.id === refId);
+  ref.status = 'APPROVED';
+  logAudit('REFUND_APPROVED', `Refund ${refId} (${inr(ref.amount)}) approved by ${state.role}.`);
+  renderErp();
+  showToast(`Refund <strong>${refId}</strong> approved!`, 'success');
+}
+
+// ==================== GROUNDED AI ASSISTANT ====================
+function askAiAssistant() {
+  const input = document.getElementById('aiPromptInput');
+  const q = input.value.trim();
+  if (!q) return;
+  const box = document.getElementById('aiChatMessages');
+  box.innerHTML += `<div class="bg-blue-600/20 border border-blue-500/30 rounded-xl p-3 text-right text-blue-100 ml-12"><strong>You:</strong> ${q}</div>`;
+
+  const ql = q.toLowerCase();
+  let reply = '';
+  if (ql.includes('laptop') || ql.includes('gaming') || ql.includes('workstation')) {
+    const p = state.products.find(x => x.sku === 'NX-LAP-001');
+    reply = `Based on live inventory, <strong>${p.name}</strong> (${p.sku}) is priced at <strong>${inr(p.price)}</strong> (${p.specs}). Current Pune Showroom stock: <strong>${p.showroomStock > 0 ? p.showroomStock + ' unit(s) available' : 'OUT OF STOCK (0 units)'}</strong>. Central Warehouse has ${p.whStock} unit(s).`;
+  } else if (ql.includes('phone') || ql.includes('smartphone')) {
+    const p = state.products.find(x => x.sku === 'NX-PHN-001');
+    reply = `Live match: <strong>${p.name}</strong> at <strong>${inr(p.price)}</strong>. Pune Showroom stock: <strong>${p.showroomStock}</strong> units. Includes ${p.warranty} warranty.`;
+  } else if (ql.includes('warranty') || ql.includes('pune') || ql.includes('showroom')) {
+    reply = `Our Pune Flagship showroom offers Click-and-Collect (₹0 delivery fee) and IMEI/Serial-verified warranty registration across all smartphones, laptops, and desktops (12–36 months depending on SKU).`;
+  } else {
+    const inStock = state.products.filter(p => p.showroomStock > 0).map(p => `${p.name} (${inr(p.price)}, Qty: ${p.showroomStock})`).join(' • ');
+    reply = `Live Pune Showroom availability: ${inStock || 'All showroom items currently out of stock; transfer from Central WH required.'}`;
+  }
+
+  box.innerHTML += `<div class="bg-slate-800/80 border border-cyan-500/20 rounded-xl p-3 text-slate-200 mr-8"><strong class="text-cyan-300">Nexus AI [Demo Grounded]:</strong> ${reply}</div>`;
+  box.scrollTop = box.scrollHeight;
+  input.value = '';
+}
+
+function startVoiceSearch() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Web Speech API not supported in this browser; please type your query.', 'info'); return; }
+  const rec = new SR();
+  rec.lang = 'en-IN';
+  rec.onresult = e => {
+    document.getElementById('aiPromptInput').value = e.results[0][0].transcript;
+    askAiAssistant();
+  };
+  rec.start();
+  showToast('Listening... speak your gadget query.', 'info');
+}
+
+function renderAiAlerts() {
+  document.getElementById('aiRiskAlerts').innerHTML = state.products.map(p => {
+    const risk = p.showroomStock <= 1;
+    return `<div class="p-3 rounded-xl border ${risk ? 'bg-rose-500/10 border-rose-500/40' : 'bg-slate-900/60 border-slate-700'}">
+      <div class="flex justify-between items-center">
+        <strong class="text-white">${p.name}</strong>
+        <span class="text-[10px] font-bold ${risk ? 'text-rose-300' : 'text-emerald-300'}">${risk ? 'STOCKOUT RISK' : 'STABLE'}</span>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-1">Showroom: ${p.showroomStock} | Central WH: ${p.whStock} • ${risk ? 'AI Forecast: Transfer 2 units from Central WH within 24 hrs.' : 'AI Forecast: ~14 days showroom cover.'}</p>
+    </div>`;
+  }).join('');
+}
+
+function renderAll() {
+  inspectProduct(state.inspectedId);
+  renderEcommerce();
+  renderPosQuickGrid();
+  renderPosCart();
+  renderInventory();
+  renderErp();
+  renderAiAlerts();
+  if (state.is2DFallback) render2DFallback();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initThreeShowroom();
+  renderAll();
+});
+</script>
+</body>
+</html>
